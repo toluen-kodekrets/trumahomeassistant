@@ -1,8 +1,7 @@
 # Trumanita – Home Assistant Add-on
 
-> The original add-on, kept as a fallback. Known problems: an iNet X panel has
-> to start the heater first, and 5–8 °C is sent as 30–34 °C, so never go below
-> 9 °C. The [PanelFree](../truma_lin/README.md) add-on is meant to replace it.
+> **Deprecated. Use [PanelFree](../truma_lin/README.md) instead.** On a Combi D E, an iNet X
+> panel has to start the heater first, and 5–8 °C is sent as about 31–34 °C, so never go below 9 °C.
 
 ### Control your Truma Combi heater via LIN bus & MQTT
 

@@ -2,12 +2,23 @@
 
 Control a Truma Combi from Home Assistant over the LIN bus.
 
-| Add-on | Status |
-|---|---|
-| [PanelFree](truma_lin/README.md) | Experimental. Open source, meant to run without a control panel |
-| [Trumanita](trumanita/README.md) | The original add-on. Needs an iNet X panel to start the heater |
+**[PanelFree](truma_lin/README.md)** is a Home Assistant add-on that runs a 2018 or newer Combi as
+the LIN master, so no control panel is needed. It finds the heater by itself and shows up in Home
+Assistant through MQTT discovery.
 
-Use only one of them at a time.
+It is in beta. This is what has been tried on a real heater, a Combi D E:
+
+| Function | Status |
+|---|---|
+| Start without a panel, also after restarting the Raspberry Pi | Works |
+| Ventilation and off | Works |
+| Electric room heating, 900 W and 1800 W | Works (short tests) |
+| Diesel and mixed mode | Not tested |
+| Hot water | Not tested |
+| Start after the heater has lost power | Not tested |
+| Gas models | Not tested |
+
+Reports from other heaters are very welcome.
 
 ## Installation
 
@@ -22,6 +33,17 @@ For the wiring, see [inetbox.py](https://github.com/danielfett/inetbox.py).
 
 - [Protocol notes](docs/protocol.md)
 - Tests: `pip install pytest pyserial paho-mqtt && pytest tests`
+
+## Trumanita add-on (deprecated)
+
+This repository started as an add-on for [Trumanita](https://github.com/vincentgloss/trumanita) by
+vincentgloss, which showed that the heater could be controlled over LIN. That
+[add-on](trumanita/README.md) is deprecated. Use PanelFree instead, because with Trumanita:
+
+- the iNet X panel had to start the heater first (seen on a Combi D E)
+- 5–8 °C is sent to the heater as about 31–34 °C
+
+Never run both at the same time.
 
 ## License
 

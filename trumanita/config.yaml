@@ -1,7 +1,8 @@
 name: "Trumanita"
-version: "0.5.1"
+version: "0.5.2"
 slug: "trumanita"
 description: "Take control of your Truma via LIN & MQTT (Trumanita)"
+stage: deprecated
 arch:
   - aarch64
 startup: services
