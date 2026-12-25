@@ -35,7 +35,8 @@ mqtt:
         - "heat"
         - "heat+water"
 
-      min_temp: 5
+      # Trumanita asks for 30-34 °C when it is given 5-8 °C
+      min_temp: 9
       max_temp: 29
       temp_step: 1.0
       precision: 1.0
@@ -133,7 +134,7 @@ mqtt:
           'high': 'high',
           'max': 'max'
         } -%}
-        {%- set truma_fan = fan_map.get(fan_mode, 'medium') -%}
+        {%- set truma_fan = 'off' if hvac == 'off' else fan_map.get(fan_mode, 'medium') -%}
 
         {
           "heater": "{{ heater }}",
@@ -215,7 +216,7 @@ mqtt:
           'high': 'high',
           'max': 'max'
         } -%}
-        {%- set truma_fan = fan_map.get(fan_mode, 'medium') -%}
+        {%- set truma_fan = 'off' if hvac == 'off' else fan_map.get(fan_mode, 'medium') -%}
 
         {
           "heater": "{{ heater }}",
@@ -297,7 +298,7 @@ mqtt:
           'high': 'high',
           'max': 'max'
         } -%}
-        {%- set truma_fan = fan_map.get(fan_mode, 'medium') -%}
+        {%- set truma_fan = 'off' if hvac == 'off' else fan_map.get(fan_mode, 'medium') -%}
 
         {
           "heater": "{{ heater }}",
@@ -379,7 +380,7 @@ mqtt:
           'high': 'high',
           'max': 'max'
         } -%}
-        {%- set truma_fan = fan_map.get(new_fan_mode, 'medium') -%}
+        {%- set truma_fan = 'off' if hvac == 'off' else fan_map.get(new_fan_mode, 'medium') -%}
 
         {
           "heater": "{{ heater }}",
@@ -405,7 +406,7 @@ mqtt:
     - name: "Truma Error State"
       state_topic: "truma/report/error_state"
 
-    - name: "Voltage repported by Truma"
+    - name: "Voltage reported by Truma"
       state_topic: "truma/report/voltage"
       unit_of_measurement: "V"
       device_class: voltage
