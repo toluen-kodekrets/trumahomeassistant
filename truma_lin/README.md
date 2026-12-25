@@ -1,4 +1,4 @@
-# Truma LIN
+# PanelFree
 
 Controls a Truma Combi (2018 and newer, gas or diesel, with or without E) as the LIN master.
 
