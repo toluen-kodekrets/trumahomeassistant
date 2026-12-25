@@ -1,5 +1,5 @@
 name: "Truma LIN"
-version: "0.1.1"
+version: "0.2.0"
 slug: "truma_lin"
 description: "Control a Truma Combi (2018 and newer) over LIN without a control panel"
 url: "https://github.com/toluen-kodekrets/trumahomeassistant"
@@ -15,6 +15,9 @@ services:
   - mqtt:want
 options:
   heater_model: auto
+  language: en
+  max_electric_power: "900"
+  start_energy: fuel
   uart_device: "/dev/ttyAMA0"
   mqtt_host: ""
   mqtt_port: 1883
@@ -23,6 +26,9 @@ options:
   log_frames: false
 schema:
   heater_model: list(auto|diesel|gas)
+  language: list(en|no)
+  max_electric_power: list(900|1800)
+  start_energy: list(fuel|electric_900)
   uart_device: str
   mqtt_host: str?
   mqtt_port: port

@@ -30,6 +30,11 @@ If something fails, stop the add-on and save its log.
   only frost protection.
 - If a panel is active on the bus, the add-on goes silent and drops its settings. It takes over
   again, switched off, after 30 seconds of silence.
-- Hot water works with or without room heating.
+- **Off turns off everything, hot water included.** For hot water without room heating, choose
+  the water mode after choosing off.
+- Energy source and hot water can be set from their own selects, or as the preset and swing mode
+  of the climate entity.
+- `max_electric_power` hides and refuses 1800 W until you change it. Check your fuse first.
+- `start_energy` is the energy source selected when the add-on starts.
 - Eco and high are fan modes for heating; levels 1–10 are for ventilation.
 - Boost is left out, because it pauses room heating until something ends it.

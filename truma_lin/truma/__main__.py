@@ -11,7 +11,7 @@ import urllib.request
 
 from .bus import LinBus
 from .heater import Heater
-from .homeassistant import HomeAssistant
+from .homeassistant import HomeAssistant, Labels
 
 _LOGGER = logging.getLogger("truma")
 
@@ -41,9 +41,18 @@ def main() -> None:
 
     bus = LinBus(options["uart_device"], options.get("log_frames", False))
     home_assistant = HomeAssistant(
-        broker["host"], int(broker["port"]), broker.get("username") or "", broker.get("password") or ""
+        broker["host"],
+        int(broker["port"]),
+        broker.get("username") or "",
+        broker.get("password") or "",
+        Labels(
+            options.get("language", "en"),
+            options.get("heater_model", "auto"),
+            int(options.get("max_electric_power", 900)),
+        ),
     )
     heater = Heater(bus, options.get("heater_model", "auto"), home_assistant.publish)
+    heater.update(energy=options.get("start_energy", "fuel"))
     home_assistant.heater = heater
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: heater.stop())

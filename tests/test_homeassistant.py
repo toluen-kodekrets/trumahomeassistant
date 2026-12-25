@@ -4,6 +4,9 @@ from truma import homeassistant as ha
 from truma.heater import State
 from truma.protocol import Settings, fault
 
+EN = ha.Labels()
+NO = ha.Labels("no", "diesel", 900)
+
 
 @pytest.mark.parametrize(
     "key, text, settings, expected",
@@ -17,7 +20,7 @@ from truma.protocol import Settings, fault
     ],
 )
 def test_commands(key, text, settings, expected):
-    assert ha.parse(key, text, settings) == expected
+    assert ha.parse(key, text, settings, EN) == expected
 
 
 @pytest.mark.parametrize(
@@ -27,7 +30,7 @@ def test_commands(key, text, settings, expected):
 )
 def test_invalid_commands(key, text, mode):
     with pytest.raises(ValueError):
-        ha.parse(key, text, Settings(mode))
+        ha.parse(key, text, Settings(mode), EN)
 
 
 @pytest.mark.parametrize(
@@ -40,12 +43,31 @@ def test_invalid_commands(key, text, mode):
 )
 def test_fault_text(response, text):
     severity, number = fault(bytes.fromhex(response))
-    assert ha.payload(Settings(), State(severity=severity, fault=number))["fault"] == text
+    assert ha.payload(Settings(), State(severity=severity, fault=number), EN)["fault"] == text
 
 
 def test_every_template_key_is_published():
-    data = ha.payload(Settings(), State())
-    for config in ha.discovery().values():
+    data = ha.payload(Settings(), State(), EN)
+    for config in ha.discovery(EN).values():
         for name, template in config.items():
             if name.endswith("template"):
                 assert template.split("value_json.")[1].split(" ")[0] in data
+
+
+def test_off_also_stops_hot_water():
+    assert ha.parse("mode", "off", Settings("heat", water="eco"), NO) == {"mode": "off", "water": "off"}
+
+
+def test_norwegian_labels():
+    assert ha.parse("energy", "El - 900 W", Settings(), NO) == {"energy": "electric_900"}
+    assert ha.parse("water", "Eco 40 °C", Settings(), NO) == {"water": "eco"}
+    climate = ha.discovery(NO)["homeassistant/climate/truma_lin/heating/config"]
+    assert climate["preset_modes"] == ["Diesel", "El - 900 W", "Diesel & 900 W"]
+    assert climate["swing_modes"] == ["Av", "Eco 40 °C", "Hot 60 °C"]
+
+
+@pytest.mark.parametrize("label", ["El - 1800 W", "Diesel & 1800 W"])
+def test_1800_watts_is_refused_when_limited(label):
+    with pytest.raises(ValueError):
+        ha.parse("energy", label, Settings(), NO)
+    assert ha.parse("energy", label, Settings(), ha.Labels("no", "diesel", 1800))

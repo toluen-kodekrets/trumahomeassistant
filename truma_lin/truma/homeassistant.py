@@ -17,17 +17,65 @@ STATE = f"{BASE}/state"
 DISCOVERY = "homeassistant"
 LEVELS = [str(n) for n in range(1, 11)]
 
-WATER = {"off": "Off", "eco": "Eco (40 °C)", "hot": "Hot (60 °C)"}
-ENERGY = {
-    "fuel": "Fuel",
-    "electric_900": "Electric 900 W",
-    "electric_1800": "Electric 1800 W",
-    "mix_900": "Mix 900 W",
-    "mix_1800": "Mix 1800 W",
+# The Norwegian labels match the ones used with the Trumanita add-on.
+TEXTS = {
+    "en": {
+        "water": {"off": "Off", "eco": "Eco (40 °C)", "hot": "Hot (60 °C)"},
+        "energy": {
+            "fuel": "Fuel",
+            "electric_900": "Electric 900 W",
+            "electric_1800": "Electric 1800 W",
+            "mix_900": "Mix 900 W",
+            "mix_1800": "Mix 1800 W",
+        },
+        "connection": {},
+        "names": {},
+    },
+    "no": {
+        "water": {"off": "Av", "eco": "Eco 40 °C", "hot": "Hot 60 °C"},
+        "energy": {
+            "fuel": "Diesel",
+            "electric_900": "El - 900 W",
+            "electric_1800": "El - 1800 W",
+            "mix_900": "Diesel & 900 W",
+            "mix_1800": "Diesel & 1800 W",
+        },
+        "connection": {
+            "starting": "Starter",
+            "searching": "Søker",
+            "connected": "Tilkoblet",
+            "panel_active": "Panelet styrer",
+        },
+        "names": {
+            "Hot water": "Varmtvann",
+            "Energy source": "Energikilde",
+            "Room temperature": "Romtemperatur",
+            "Water temperature": "Vanntemperatur",
+            "Supply voltage": "Spenning",
+            "Start command accepted": "Startkommando godtatt",
+            "Fault": "Feil",
+            "Connection": "Tilkobling",
+        },
+    },
 }
 
 
-def discovery() -> dict[str, dict]:
+class Labels:
+    """Texts shown in Home Assistant, limited to the allowed electric power."""
+
+    def __init__(self, language: str = "en", model: str = "auto", max_electric: int = 1800) -> None:
+        texts = TEXTS[language]
+        self.water = texts["water"]
+        self.energy = {
+            key: label.replace("Diesel", "Gass") if model == "gas" else label
+            for key, label in texts["energy"].items()
+            if max_electric >= 1800 or not key.endswith("_1800")
+        }
+        self.connection = texts["connection"]
+        self.names = texts["names"]
+
+
+def discovery(labels: Labels) -> dict[str, dict]:
     """Discovery payload per topic."""
     device = {"identifiers": ["truma_lin"], "name": "Truma Combi", "manufacturer": "Truma"}
     value = lambda key: "{{ value_json.%s }}" % key
@@ -47,6 +95,14 @@ def discovery() -> dict[str, dict]:
             "fan_mode_command_topic": f"{BASE}/set/fan",
             "fan_mode_state_topic": STATE,
             "fan_mode_state_template": value("fan"),
+            "preset_modes": list(labels.energy.values()),
+            "preset_mode_command_topic": f"{BASE}/set/energy",
+            "preset_mode_state_topic": STATE,
+            "preset_mode_value_template": value("energy"),
+            "swing_modes": list(labels.water.values()),
+            "swing_mode_command_topic": f"{BASE}/set/water",
+            "swing_mode_state_topic": STATE,
+            "swing_mode_state_template": value("water"),
             "min_temp": p.MIN_TEMP,
             "max_temp": p.MAX_TEMP,
             "temp_step": 1,
@@ -56,13 +112,13 @@ def discovery() -> dict[str, dict]:
             "name": "Hot water",
             "icon": "mdi:water-boiler",
             "command_topic": f"{BASE}/set/water",
-            "options": list(WATER.values()),
+            "options": list(labels.water.values()),
         },
         "select/energy": {
             "name": "Energy source",
             "icon": "mdi:fire",
             "command_topic": f"{BASE}/set/energy",
-            "options": list(ENERGY.values()),
+            "options": list(labels.energy.values()),
         },
         "sensor/room": {"name": "Room temperature", "device_class": "temperature", "unit_of_measurement": "°C", "state_class": "measurement"},
         "sensor/water_temperature": {"name": "Water temperature", "device_class": "temperature", "unit_of_measurement": "°C", "state_class": "measurement"},
@@ -75,6 +131,7 @@ def discovery() -> dict[str, dict]:
     result = {}
     for path, config in entities.items():
         component, key = path.split("/")
+        config["name"] = labels.names.get(config["name"], config["name"])
         config |= {"unique_id": f"truma_lin_{key}", "device": device, "availability_topic": AVAILABLE}
         if component != "climate":
             config |= {"state_topic": STATE, "value_template": value(key)}
@@ -82,7 +139,7 @@ def discovery() -> dict[str, dict]:
     return result
 
 
-def payload(settings: p.Settings, state) -> dict:
+def payload(settings: p.Settings, state, labels: Labels) -> dict:
     """State as Home Assistant reads it. "None" means unknown."""
     flag = {True: "ON", False: "OFF", None: "None"}
     if state.severity is None:
@@ -96,21 +153,24 @@ def payload(settings: p.Settings, state) -> dict:
         "mode": settings.mode,
         "temperature": settings.temperature,
         "fan": str(settings.vent_level) if settings.mode == "fan_only" else settings.heat_fan,
-        "water": WATER[settings.water],
-        "energy": ENERGY[settings.energy],
+        "water": labels.water[settings.water],
+        "energy": labels.energy[settings.energy],
         "room": known(state.room),
         "water_temperature": known(state.water),
         "voltage": known(state.voltage),
         "mains": flag[state.mains],
         "powered": flag[state.powered],
         "fault": fault,
-        "connection": state.connection,
+        "connection": labels.connection.get(state.connection, state.connection),
     }
 
 
-def parse(key: str, text: str, settings: p.Settings) -> dict:
+def parse(key: str, text: str, settings: p.Settings, labels: Labels) -> dict:
     """Translate a command to setting changes. Raise ValueError if invalid."""
-    if key == "mode" and text in ("off", "heat", "fan_only"):
+    if key == "mode" and text == "off":
+        # Off means everything, so automations that turn the heater off are safe.
+        return {"mode": "off", "water": "off"}
+    if key == "mode" and text in ("heat", "fan_only"):
         return {"mode": text}
     if key == "temperature":
         number = float(text)
@@ -122,16 +182,17 @@ def parse(key: str, text: str, settings: p.Settings) -> dict:
             return {"heat_fan": text}
         if text in LEVELS and settings.mode != "heat":
             return {"vent_level": int(text)}
-    for name, labels in (("water", WATER), ("energy", ENERGY)):
+    for name, choices in (("water", labels.water), ("energy", labels.energy)):
         if key == name:
-            for option, label in labels.items():
+            for option, label in choices.items():
                 if text == label:
                     return {name: option}
     raise ValueError(f"{key}={text}")
 
 
 class HomeAssistant:
-    def __init__(self, host: str, port: int, username: str, password: str) -> None:
+    def __init__(self, host: str, port: int, username: str, password: str, labels: Labels) -> None:
+        self._labels = labels
         self.heater = None
         if hasattr(mqtt, "CallbackAPIVersion"):  # paho-mqtt 2
             self._client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id="truma_lin")
@@ -162,13 +223,13 @@ class HomeAssistant:
         self._announce()
 
     def _announce(self) -> None:
-        for topic, config in discovery().items():
+        for topic, config in discovery(self._labels).items():
             self._client.publish(topic, json.dumps(config), retain=True)
         self._client.publish(AVAILABLE, "online", retain=True)
         self.publish()
 
     def publish(self, _state=None) -> None:
-        data = payload(self.heater.settings, self.heater.state)
+        data = payload(self.heater.settings, self.heater.state, self._labels)
         self._client.publish(STATE, json.dumps(data), retain=True)
 
     def _message(self, _client, _userdata, message) -> None:
@@ -184,7 +245,7 @@ class HomeAssistant:
             _LOGGER.warning("Ignored a command: the panel controls the heater")
         else:
             try:
-                changes = parse(message.topic.rsplit("/", 1)[1], text, self.heater.settings)
+                changes = parse(message.topic.rsplit("/", 1)[1], text, self.heater.settings, self._labels)
             except ValueError as error:
                 _LOGGER.warning("Ignored an invalid command: %s", error)
             else:
