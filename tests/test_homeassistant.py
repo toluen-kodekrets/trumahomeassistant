@@ -2,7 +2,7 @@ import pytest
 
 from truma import homeassistant as ha
 from truma.heater import State
-from truma.protocol import Settings
+from truma.protocol import Settings, fault
 
 
 @pytest.mark.parametrize(
@@ -28,6 +28,19 @@ def test_commands(key, text, settings, expected):
 def test_invalid_commands(key, text, mode):
     with pytest.raises(ValueError):
         ha.parse(key, text, Settings(mode))
+
+
+@pytest.mark.parametrize(
+    "response, text",
+    [
+        ("0106f20200000000", "OK"),  # recorded from a healthy Combi D E
+        ("0106f20205040000", "E504"),
+        ("0106f20105040000", "W504"),
+    ],
+)
+def test_fault_text(response, text):
+    severity, number = fault(bytes.fromhex(response))
+    assert ha.payload(Settings(), State(severity=severity, fault=number))["fault"] == text
 
 
 def test_every_template_key_is_published():

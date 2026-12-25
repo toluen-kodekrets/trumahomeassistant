@@ -87,7 +87,7 @@ def payload(settings: p.Settings, state) -> dict:
     flag = {True: "ON", False: "OFF", None: "None"}
     if state.severity is None:
         fault = "None"
-    elif not state.severity:
+    elif not state.fault:  # a healthy Combi D E answers severity 2, number 0
         fault = "OK"
     else:
         fault = f"{'W' if state.severity == 1 else 'E'}{state.fault}"

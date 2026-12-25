@@ -2,8 +2,10 @@
 
 Controls a Truma Combi (2018 and newer, gas or diesel, with or without E) as the LIN master.
 
-> **Not yet verified on a real heater.** It has been tested against a simulated one. Do the
-> first test while you are in the vehicle, with the original panel within reach.
+> **Experimental.** Ventilation, off and 900 W electric room heating have been verified on a
+> Combi D E without a panel. Diesel, hot water, 1800 W, mixed mode, gas models and a start after
+> the heater has lost power have not. Do the first test while you are in the vehicle, with the
+> original panel within reach.
 
 ## Setup
 

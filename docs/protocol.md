@@ -33,13 +33,22 @@ LIN at 9600 baud. Data bytes are little endian. Frames `0x20`–`0x22` use the e
 `7F 06 B2 23 17 46 <id>` returns the current fault: severity, group and section. Group 5,
 section 4 is fault 504.
 
+### Recorded from a Combi D E
+
+| Request | Response |
+|---|---|
+| Identify, `20 03` | `01 06 F2 17 46 20 03 2B` |
+| Shut down | `01 06 F8 00 01 00 FF 05` |
+| Start | `01 06 F8 01 02 00 FF 05` |
+| Fault, none present | `01 06 F2 02 00 00 00 00` |
+
 ## What Trumanita does
 
 Recorded by running its published ARM binary in an emulator:
 
 - It always sends the start command with the gas ID, never reads the response, and never
-  identifies the heater. On a diesel Combi this may be why a panel has to start it. That is an
-  assumption until it has been tested.
+  identifies the heater. On a diesel Combi this may be why a panel has to start it. A Combi D E
+  does start without a panel when the diesel ID is used.
 - It never sends the shut-down command.
 - 5, 6, 7 and 8 °C are sent as 30.6, 31.6, 32.6 and 33.6 °C.
 - For mix it sends `09` or `12` in byte 3, where the other projects use `FA`.
