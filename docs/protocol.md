@@ -21,6 +21,9 @@ LIN at 9600 baud. Data bytes are little endian. Frames `0x20`–`0x22` use the e
 | 5 | High nibble: fan, `0` off, `1`–`A` level, `B` eco, `D` high. Low nibble: `1` fuel, `2` electric, `3` mix |
 | 6–7 | `E0 0F` |
 
+Boost is a function of the panel, not of the heater: hot water with room heating off, for at most
+40 minutes.
+
 ## Starting the heater
 
 1. Send a break and wait 1.2 seconds.

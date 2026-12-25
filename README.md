@@ -14,7 +14,7 @@ It is in beta. This is what has been tried on a real heater, a Combi D E:
 | Ventilation and off | Works |
 | Electric room heating, 900 W and 1800 W | Works (short tests) |
 | Diesel and mixed mode | Not tested |
-| Hot water | Not tested |
+| Hot water and boost | Not tested |
 | Start after the heater has lost power | Not tested |
 | Gas models | Not tested |
 

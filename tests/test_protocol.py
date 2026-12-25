@@ -30,6 +30,10 @@ def test_target_temperature_round_trip(target):
     assert p.temperatures(p.command(Settings("heat", target)))[0] == target
 
 
+def test_boost_pauses_room_heating():
+    assert p.command(Settings("heat", 20, water="boost")).hex(" ") == "aa 2a d0 fa 00 01 e0 0f"
+
+
 def test_off_stops_the_fan():
     assert p.command(Settings("off", vent_level=5, heat_fan="high"))[5] >> 4 == 0
 

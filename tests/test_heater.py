@@ -155,3 +155,39 @@ def test_stopping_the_add_on_turns_the_heater_off(start):
     assert wait(lambda: combi.on)
     heater.stop()
     assert wait(lambda: not combi.on)
+
+
+HOT_WITH_HEATING = "722bd0fa00b1e00f"
+BOOST = "aa2ad0fa0001e00f"
+
+
+def test_boost_ends_when_the_water_is_hot(start):
+    combi = Combi()
+    heater = start(combi)
+    heater.update(mode="heat", water="boost")
+    assert wait(lambda: combi.applied and combi.applied.hex() == BOOST)
+    assert wait(lambda: heater.state.boost_minutes == 40)
+    combi.temperatures = bytes.fromhex("8cfbcf0000010000")  # 59.7 °C water
+    assert wait(lambda: combi.applied.hex() == HOT_WITH_HEATING)
+    assert (heater.settings.water, heater.state.boost_minutes) == ("hot", 0)
+
+
+def test_boost_ends_after_the_time_limit(start, monkeypatch):
+    monkeypatch.setattr(h, "BOOST_SECONDS", 3)
+    combi = Combi()
+    heater = start(combi)
+    heater.update(mode="heat", water="boost")
+    assert wait(lambda: combi.applied and combi.applied.hex() == BOOST)
+    assert wait(lambda: combi.applied.hex() == HOT_WITH_HEATING)
+
+
+def test_off_during_boost_stays_off(start, monkeypatch):
+    monkeypatch.setattr(h, "BOOST_SECONDS", 2)
+    combi = Combi()
+    heater = start(combi)
+    heater.update(mode="heat", water="boost")
+    assert wait(lambda: combi.applied and combi.applied.hex() == BOOST)
+    heater.update(mode="off", water="off")
+    assert wait(lambda: not combi.on)
+    assert not heater.settings.active
+    assert heater.state.boost_minutes == 0

@@ -20,7 +20,7 @@ LEVELS = [str(n) for n in range(1, 11)]
 # The Norwegian labels match the ones used with the Trumanita add-on.
 TEXTS = {
     "en": {
-        "water": {"off": "Off", "eco": "Eco (40 °C)", "hot": "Hot (60 °C)"},
+        "water": {"off": "Off", "eco": "Eco (40 °C)", "hot": "Hot (60 °C)", "boost": "Boost"},
         "energy": {
             "fuel": "Fuel",
             "electric_900": "Electric 900 W",
@@ -32,7 +32,7 @@ TEXTS = {
         "names": {},
     },
     "no": {
-        "water": {"off": "Av", "eco": "Eco 40 °C", "hot": "Hot 60 °C"},
+        "water": {"off": "Av", "eco": "Eco 40 °C", "hot": "Hot 60 °C", "boost": "Boost"},
         "energy": {
             "fuel": "Diesel",
             "electric_900": "El - 900 W",
@@ -54,6 +54,7 @@ TEXTS = {
             "Supply voltage": "Spenning",
             "Start command accepted": "Startkommando godtatt",
             "Fault": "Feil",
+            "Boost time left": "Boost gjenstår",
             "Connection": "Tilkobling",
         },
     },
@@ -125,6 +126,7 @@ def discovery(labels: Labels) -> dict[str, dict]:
         "sensor/voltage": {"name": "Supply voltage", "device_class": "voltage", "unit_of_measurement": "V", "state_class": "measurement", "entity_category": "diagnostic"},
         "binary_sensor/mains": {"name": "230 V", "device_class": "power"},
         "binary_sensor/powered": {"name": "Start command accepted", "entity_category": "diagnostic"},
+        "sensor/boost_minutes": {"name": "Boost time left", "icon": "mdi:timer-sand", "unit_of_measurement": "min"},
         "sensor/fault": {"name": "Fault", "icon": "mdi:alert-circle-outline", "entity_category": "diagnostic"},
         "sensor/connection": {"name": "Connection", "icon": "mdi:lan-connect", "entity_category": "diagnostic"},
     }
@@ -161,6 +163,7 @@ def payload(settings: p.Settings, state, labels: Labels) -> dict:
         "mains": flag[state.mains],
         "powered": flag[state.powered],
         "fault": fault,
+        "boost_minutes": state.boost_minutes,
         "connection": labels.connection.get(state.connection, state.connection),
     }
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
 from dataclasses import dataclass, replace
@@ -19,6 +20,10 @@ PANEL_GONE = 30
 # Keep the heater on for a while after "off", so it receives fan level 0.
 SHUTDOWN_DELAY = 20
 MAX_MISSED = 5
+# Truma's panels give water priority for at most 40 minutes. The heater itself
+# knows nothing about boost, so it has to be ended here.
+BOOST_SECONDS = 40 * 60
+BOOST_DONE = 58  # °C, just below the 60 °C target
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,7 @@ class State:
     mains: bool | None = None
     severity: int | None = None
     fault: int | None = None
+    boost_minutes: int = 0
 
 
 class Heater:
@@ -44,6 +50,7 @@ class Heater:
         self._stop = threading.Event()
         self._settings = p.Settings()
         self._last_active: float | None = None
+        self._boost_ends: float | None = None
         self._missed = 0
         self.state = State()
 
@@ -55,6 +62,8 @@ class Heater:
     def update(self, **changes) -> None:
         with self._lock:
             self._settings = replace(self._settings, **changes)
+            if "water" in changes:
+                self._boost_ends = None
         self._changed.set()
 
     def stop(self) -> None:
@@ -154,7 +163,28 @@ class Heater:
             self._set(connection="searching", powered=None)
             return
         self._set(**changes)
+        self._update_boost(changes.get("water"))
         self._pause(ACTIVE_PAUSE if on else IDLE_PAUSE)
+
+    def _update_boost(self, water: float | None) -> None:
+        """Return to hot water and room heating when boost is done."""
+        with self._lock:
+            left = 0.0
+            finished = False
+            if self._settings.water == "boost":
+                now = time.monotonic()
+                if self._boost_ends is None:
+                    self._boost_ends = now + BOOST_SECONDS
+                left = self._boost_ends - now
+                if left <= 0 or (water is not None and water >= BOOST_DONE):
+                    self._settings = replace(self._settings, water="hot")
+                    self._boost_ends = None
+                    left = 0.0
+                    finished = True
+        self._set(boost_minutes=math.ceil(left / 60))
+        if finished:
+            _LOGGER.info("Boost finished")
+            self._on_state(self.state)
 
     def _pause(self, seconds: float) -> None:
         """Wait, but react to new settings and to a panel at once."""

@@ -27,6 +27,7 @@ class Combi:
         self.on = False
         self.applied = None
         self.fault = bytes(3)
+        self.temperatures = bytes.fromhex("8cebc20000010000")
         self.frames = []
         self._answer = None
         threading.Thread(target=self._run, daemon=True).start()
@@ -76,7 +77,7 @@ class Combi:
 
     def _read(self, frame_id):
         answer = {
-            0x21: bytes.fromhex("8cebc20000010000"),
+            0x21: self.temperatures,
             0x22: bytes.fromhex("7e20000400000000"),
             0x3D: self._answer,
         }.get(frame_id)

@@ -37,4 +37,5 @@ If something fails, stop the add-on and save its log.
 - `max_electric_power` hides and refuses 1800 W until you change it. Check your fuse first.
 - `start_energy` is the energy source selected when the add-on starts.
 - Eco and high are fan modes for heating; levels 1–10 are for ventilation.
-- Boost is left out, because it pauses room heating until something ends it.
+- Boost gives hot water priority: room heating pauses until the water reaches 58 °C, or for at
+  most 40 minutes. Room heating then continues by itself, with hot water at 60 °C.
