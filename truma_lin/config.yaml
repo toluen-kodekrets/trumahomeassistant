@@ -1,0 +1,37 @@
+name: "PanelFree"
+version: "0.2.1"
+slug: "truma_lin"
+description: "Control a Truma Combi (2018 and newer) over LIN without a control panel"
+url: "https://github.com/toluen-kodekrets/trumahomeassistant"
+stage: experimental
+arch:
+  - aarch64
+startup: services
+# Start by hand until the add-on has been verified on your heater.
+boot: manual
+init: false
+uart: true
+services:
+  - mqtt:want
+options:
+  heater_model: auto
+  language: en
+  max_electric_power: "900"
+  start_energy: fuel
+  uart_device: "/dev/ttyAMA0"
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  log_frames: false
+schema:
+  heater_model: list(auto|diesel|gas)
+  language: list(en|no)
+  max_electric_power: list(900|1800)
+  start_energy: list(fuel|electric_900)
+  uart_device: str
+  mqtt_host: str?
+  mqtt_port: port
+  mqtt_username: str?
+  mqtt_password: password?
+  log_frames: bool
