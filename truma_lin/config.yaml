@@ -1,5 +1,5 @@
 name: "PanelFree"
-version: "0.2.1"
+version: "0.3.0"
 slug: "truma_lin"
 description: "Control a Truma Combi (2018 and newer) over LIN without a control panel"
 url: "https://github.com/toluen-kodekrets/trumahomeassistant"

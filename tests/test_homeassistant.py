@@ -63,7 +63,7 @@ def test_norwegian_labels():
     assert ha.parse("water", "Eco 40 °C", Settings(), NO) == {"water": "eco"}
     climate = ha.discovery(NO)["homeassistant/climate/truma_lin/heating/config"]
     assert climate["preset_modes"] == ["Diesel", "El - 900 W", "Diesel & 900 W"]
-    assert climate["swing_modes"] == ["Av", "Eco 40 °C", "Hot 60 °C"]
+    assert climate["swing_modes"] == ["Av", "Eco 40 °C", "Hot 60 °C", "Boost"]
 
 
 @pytest.mark.parametrize("label", ["El - 1800 W", "Diesel & 1800 W"])

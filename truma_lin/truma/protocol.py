@@ -19,7 +19,8 @@ SUPPLIER = bytes((0x17, 0x46))
 DEVICE_IDS = {"diesel": 0x0320, "gas": 0x0340}
 
 OFF = 0xAAA
-WATER = {"off": OFF, "eco": 0xC3A, "hot": 0xD02}  # 40 and 60 °C
+# 40 and 60 °C. Boost is hot water with room heating paused.
+WATER = {"off": OFF, "eco": 0xC3A, "hot": 0xD02, "boost": 0xD02}
 # name: (energy mix byte, power byte, source nibble)
 ENERGY = {
     "fuel": (0xFA, 0x00, 1),
@@ -71,7 +72,7 @@ def command(settings: Settings) -> bytes:
     """Build the 0x20 operating frame."""
     room = OFF
     fan = 0
-    if settings.mode == "heat":
+    if settings.mode == "heat" and settings.water != "boost":
         target = min(max(settings.temperature, MIN_TEMP), MAX_TEMP)
         room = round((target + 273) * 10)
         fan = FAN_HIGH if settings.heat_fan == "high" else FAN_ECO

@@ -3,8 +3,8 @@
 Controls a Truma Combi (2018 and newer, gas or diesel, with or without E) as the LIN master.
 
 > **Beta.** Ventilation, off and electric room heating (900 and 1800 W) have been verified on a
-> Combi D E without a panel. Diesel, mixed mode, hot water, gas models and a start after the heater
-> has lost power have not. Do the first test while you are in the vehicle, with the
+> Combi D E without a panel. So has a start after a complete power cut. Diesel, mixed mode, hot water
+> and gas models have not. Do the first test while you are in the vehicle, with the
 > original panel within reach.
 
 ## Setup
@@ -37,4 +37,5 @@ If something fails, stop the add-on and save its log.
 - `max_electric_power` hides and refuses 1800 W until you change it. Check your fuse first.
 - `start_energy` is the energy source selected when the add-on starts.
 - Eco and high are fan modes for heating; levels 1–10 are for ventilation.
-- Boost is left out, because it pauses room heating until something ends it.
+- Boost gives hot water priority: room heating pauses until the water reaches 58 °C, or for at
+  most 40 minutes. Room heating then continues by itself, with hot water at 60 °C.
